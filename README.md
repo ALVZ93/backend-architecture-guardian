@@ -8,6 +8,7 @@ Su objetivo es ayudar a producir sistemas sencillos pero resistentes: correctos 
 
 La skill guía al agente para:
 
+- preguntar y documentar requisitos no funcionales antes de recomendar una arquitectura;
 - convertir reglas de negocio en invariantes verificables;
 - separar autenticación de autorización y revisar el aislamiento multi-tenant;
 - detectar condiciones de carrera, duplicados e idempotencia insuficiente;
@@ -19,6 +20,22 @@ La skill guía al agente para:
 - explicar las decisiones técnicas con un breve `Technical Deep Dive` cuando la decisión no sea obvia.
 
 No impone una arquitectura concreta ni añade Redis, Kafka, Kubernetes u otros componentes sin una necesidad demostrable.
+
+## Requisitos antes de recomendar arquitectura
+
+Antes de proponer una solución, el agente debe aclarar los atributos de calidad que realmente importan para el caso:
+
+- latencia objetivo y qué trabajo puede ser asíncrono;
+- disponibilidad, SLO, degradación aceptable y fallos regionales;
+- volumen actual, picos, concurrencia, ráfagas, crecimiento y retención;
+- RPO, RTO, backups, restauración y failover;
+- consistencia, frescura, orden y resolución de conflictos;
+- presupuesto, coste por unidad y carga operativa;
+- ritmo de cambio, ownership y compatibilidad durante migraciones;
+- requisitos legales, privacidad, residencia, retención, auditoría y seguridad;
+- restricciones de producto, plataforma, equipo, proveedores y soporte.
+
+Cada requisito se clasifica como restricción dura, objetivo/preferencia o supuesto pendiente. No existe un ranking universal de calidad: las decisiones deben justificar sus trade-offs contra los objetivos acordados.
 
 ## Requisitos
 
@@ -100,12 +117,13 @@ Puedes pedir cualquiera de estos modos en lenguaje natural:
 
 ## Flujo recomendado
 
-1. Define el cambio y sus reglas de negocio.
-2. Pide al agente que identifique fuente de verdad e invariantes.
-3. Implementa el camino crítico con límites transaccionales claros.
-4. Revisa concurrencia, repetición, fallos a mitad de proceso y clientes hostiles.
-5. Añade pruebas de invariantes, autorización, idempotencia y recuperación.
-6. Pide un `Technical Deep Dive` para documentar las decisiones no obvias.
+1. Define el cambio, sus reglas de negocio y sus restricciones.
+2. Pide al agente que aclare latencia, disponibilidad, volumen, RPO/RTO, consistencia, coste, ritmo de cambio y requisitos legales o de seguridad aplicables.
+3. Pide que identifique fuente de verdad, invariantes y trade-offs entre atributos de calidad.
+4. Implementa el camino crítico con límites transaccionales claros.
+5. Revisa concurrencia, repetición, fallos a mitad de proceso y clientes hostiles.
+6. Añade pruebas de invariantes, autorización, idempotencia y recuperación.
+7. Pide un `Technical Deep Dive` para documentar las decisiones no obvias.
 
 ## Estructura
 

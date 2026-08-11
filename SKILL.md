@@ -39,6 +39,28 @@ Examples:
 
 Do not rely on frontend behavior to enforce backend invariants.
 
+# Requirements and quality attributes before recommending architecture
+
+Before recommending an architecture, first elicit or state the requirements and quality attributes that constrain the design. Ask only the questions relevant to the feature, but do not silently invent targets.
+
+Clarify, where applicable:
+
+- **Latency**: What p50, p95, or p99 latency is required? What is the maximum user-visible duration, and which work may be asynchronous?
+- **Availability and reliability**: What SLO or uptime target is needed? Which maintenance windows, degraded modes, dependency failures, or regional failures are acceptable?
+- **Volume and growth**: What are the current and peak request rates, concurrency, burst patterns, data volume, retention, and expected growth?
+- **Durability and recovery**: What are the RPO and RTO? How quickly must the system restore service or data, and where must backups or failover operate?
+- **Consistency and ordering**: Is strong, read-after-write, or eventual consistency acceptable? What freshness, ordering, conflict-resolution, or duplicate-delivery guarantees are required?
+- **Cost**: What budget, unit economics, infrastructure ceiling, and operational overhead are acceptable? Is the requirement fixed, variable, or still unknown?
+- **Change rate**: How often will the system deploy or change? Who owns it, how long must old and new versions coexist, and how much migration complexity can the team support?
+- **Legal, privacy, and security**: What data classifications, jurisdictions, residency, retention/deletion, export, audit, access-control, regulatory, and threat-model requirements apply?
+- **Product and operational constraints**: What user experience is required? Which platforms, team skills, managed services, support hours, observability, and vendor constraints shape the solution?
+
+Classify each item as a **hard constraint**, a **target or preference**, or an **assumption/open question**. Treat legal, security, data-integrity, and explicitly agreed recovery constraints as gates rather than preferences.
+
+If an important requirement is unknown, ask before making an expensive or hard-to-reverse recommendation. If the user needs progress immediately, state the assumption, explain how it affects the design, and define how to validate or revise it. Do not recommend architecture from generic best practices alone.
+
+Before presenting a design, summarize the relevant requirements and connect each major component or trade-off to one of them.
+
 # 1. Classify the operation before coding
 
 For every meaningful operation, identify:
@@ -649,6 +671,8 @@ Do not delete historical data merely for performance, but also do not retain sen
 For every non-trivial backend feature, perform this compact review:
 
 ```text
+[ ] User and system requirements captured
+[ ] Quality attributes and explicit targets/constraints identified
 [ ] Source of truth identified
 [ ] Business invariants identified and enforced
 [ ] AuthN/AuthZ checked server-side
@@ -662,6 +686,8 @@ For every non-trivial backend feature, perform this compact review:
 [ ] Query/index implications considered
 [ ] Time/timezone edge cases considered
 [ ] Money precision/payment reconciliation considered where relevant
+[ ] RPO/RTO, backup, and restore requirements considered where relevant
+[ ] Legal/privacy/retention requirements checked where relevant
 [ ] Rate limiting/abuse considered
 [ ] Failure modes and recovery considered
 [ ] Logs/metrics sufficient to debug production
@@ -761,21 +787,20 @@ Separate:
 
 Never present speculative scaling infrastructure as mandatory without evidence.
 
-# 30. Decision principle
+# 30. Requirements-driven decision principle
 
-When choosing between designs, optimize in this order unless the product requires otherwise:
+Do not apply a universal fixed ranking such as correctness, security, scalability, cost, or elegance. The appropriate trade-off depends on the product's explicit requirements, quality-attribute targets, risk tolerance, evidence, and constraints.
 
-1. correctness and data integrity
-2. security and tenant isolation
-3. recoverability
-4. clarity/maintainability
-5. user experience/latency
-6. observability
-7. scalability appropriate to expected load
-8. cost
-9. architectural elegance
+When choosing between designs:
 
-Do not sacrifice correctness for cleverness.
+1. Identify non-negotiable constraints and reject options that violate them.
+2. Compare the remaining options against the agreed latency, availability, volume, recovery, consistency, cost, change-rate, legal, privacy, security, and operational targets that matter for the feature.
+3. Make conflicts explicit: state which attribute improves, which degrades, and why that trade-off is acceptable.
+4. Prefer the simplest design that meets the required thresholds with justified headroom and a credible recovery path.
+5. Name assumptions, unknowns, measurements, and validation work instead of hiding them behind architectural certainty.
+6. Revisit the decision when requirements, load, risk, or product context changes.
+
+Never trade away a hard business, legal, security, integrity, or recovery constraint merely to improve a softer attribute. Do not add complexity to optimize an attribute whose target has not been established.
 
 # Final rule
 
